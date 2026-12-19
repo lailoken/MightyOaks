@@ -2,11 +2,13 @@
 
 ![Icon](https://raw.githubusercontent.com/lailoken/MightyOaks/main/icon.png)
 
-A simple Valheim mod that makes Oak trees significantly larger and more majestic.
+A Valheim mod that makes a random share of trees (and the Plains stone columns) significantly larger and more majestic. Started with Oaks; now covers every full-size tree in the game.
 
 ## Features
 
-- **Scalable objects:** Per-category chance (0–100) to scale: Oak trees, Ashlands burnt oaks (AshlandsTree6, AshlandsTree6_big), Plains stone columns (HeathRockPillar), Swamp ancient trees (SwampTree2), Mistlands trees (Yggdrasil shoots). 0 = that category is off.
+- **Scalable objects:** Per-category chance (0–100) to scale, for every full-size tree type and the Plains stone columns (see the table below). 0 = that category is off. Small variants (saplings, small firs/beeches, etc.) are never scaled.
+- **Biome-aware categories:** Trees that share a prefab across biomes get one option per biome (birch in Meadows vs Plains, firs in Black Forest vs Mountains). The biome is derived from the world seed, so server and clients always agree.
+- **More resources from bigger trees:** With **ScaleDrops** on, a scaled tree that can still be broken drops resources in proportion to its height (1.5× tall = 1.5× drops, linear, not by volume). This carries over to the logs, half-logs and stump it leaves behind.
 - **Configurable scaling:** Min/max scale and exponent control size distribution; default scale range 1.0x–10.0x.
 - **Invulnerability:** Trees/objects at or above **InvulnerabilityThreshold** scale become invulnerable. Set threshold to max (scale max + 1) to disable.
 - **Spawn protection:** No scaling within **SpawnProtectionRadius** of world center (default 300). Set 0 to allow everywhere.
@@ -35,15 +37,31 @@ The configuration file is generated after the first run at `BepInEx/config/com.l
 | **ChanceScalePlainsStoneColumns** | 0 | Chance (0–100) to scale Plains stone columns (HeathRockPillar). 0 = off. (10% recommended)|
 | **ChanceScaleSwampAncientTrees** | 0 | Chance (0–100) to scale Swamp ancient trees (SwampTree2). 0 = off. (1% recommended)|
 | **ChanceScaleMistlandsTrees** | 0 | Chance (0–100) to scale Mistlands trees (Yggdrasil shoots: YggaShoot1–3). 0 = off. (1% recommended) |
+| **ChanceScaleMeadowsBeech** | 0 | Meadows beech (Beech1). Dense: ~1% recommended. |
+| **ChanceScaleMeadowsBirch** | 0 | Birch (Birch1, Birch2, Birch1_aut, Birch2_aut) growing in the Meadows. Dense: ~1% recommended. |
+| **ChanceScalePlainsBirch** | 0 | The same birch prefabs growing in the Plains. Dense: ~1% recommended. |
+| **ChanceScaleBlackForestFirs** | 0 | Firs (FirTree) growing in the Black Forest. Dense: ~1% recommended. |
+| **ChanceScaleBlackForestPines** | 0 | Pines (Pinetree_01) growing in the Black Forest. Dense: ~1% recommended. |
+| **ChanceScaleMountainFirs** | 0 | Firs (FirTree) growing in the Mountains. Dense: ~1% recommended. |
+| **ChanceScaleSwampTrees** | 0 | Choppable swamp trees that drop ancient bark (SwampTree1). Dense: ~1% recommended. |
+| **ChanceScaleAshlandsScorchedTrees** | 0 | Ashlands scorched trees (AshlandsTree1, 3, 4, 5). Dense: ~1% recommended. |
+| **ChanceScaleDeepNorthTimberStraight** | 0 | Deep North straight timber pines (Pinetree_Snow). Dense: ~1% recommended. |
+| **ChanceScaleDeepNorthTimberBent** | 0 | Deep North bent timber pines (SnowFirTree, SnowFirTree 2). Dense: ~1% recommended. |
+| **ChanceScaleDeepNorthTimberDead** | 0 | Deep North dead timber pines (Pinetree_Snow_dead). Dense: ~1% recommended. |
 | **MinScale** | 1.0 | Minimum random scale factor (range 0.1–20). |
 | **MaxScale** | 10.0 | Maximum random scale factor (range 0.1–20). |
 | **ScaleExponent** | 3.0 | Exponent for scale distribution. 1.0 = linear; higher = large scales rarer. |
 | **ScaleToughness** | true | If true, health scales with size (roughly scale²). |
+| **ScaleDrops** | true | If true, breakable scaled trees drop resources linearly with their scale, including from their logs, half-logs and stump. |
 | **InvulnerabilityThreshold** | 2.0 | Scale ≥ this → invulnerable. Range 0 to 21 (scale max+1); set to 21 to disable. |
 | **SpawnProtectionRadius** | 300 | Radius from world center where no scaling. Set 0 to allow everywhere. |
+| **LogVegetationCatalog** | false | Debug: on world load, log every world-generation vegetation entry (prefab, biome, size, components). Useful for finding prefab names. |
+
+New chances in 1.3.0 all default to 0, so upgrading changes nothing until you turn them on. Note that a tree's scale is decided the first time it loads with its category enabled; trees already seen keep their stored scale.
 
 ## Changelog
 
+- **1.3.0**: Fix trees in freshly generated zones showing at normal size until the zone was reloaded (world generation re-applied the vanilla random scale after MightyOaks; health is now also applied only once per instance). New categories, all off by default: Meadows beech, Meadows and Plains birch, Black Forest firs and pines, Mountain firs, Swamp trees (SwampTree1), Ashlands scorched trees, Deep North timber pines (straight, bent, dead). Scaled trees drop resources linearly with their scale (ScaleDrops), including their logs and stump. Debug option LogVegetationCatalog. Requires Jotunn 2.30.3 and BepInExPack 5.4.2360 (Valheim 1.0). Not compatible with 1.2.x clients (minor version changed).
 - **1.2.1**: Fix Valheim 1.0 test build crash (`StringExtensionMethods.GetStableHashCode` removed). Inlined Valheim's stable hash algorithm so ZDO keys and existing saves remain identical. Compatible with 1.2.0 clients (major.minor match).
 - **1.2.0**: Deterministic scale from world seed + position; only write to ZDO when world seed is available. Chance-based options per category (ChanceScaleOak, ChanceScaleAshlandsOaks, ChanceScalePlainsStoneColumns, ChanceScaleSwampAncientTrees, ChanceScaleMistlandsTrees); 0 = off. Removed Enabled and scale-on bools. Invulnerability via InvulnerabilityThreshold only (range 0 to scale max+1; set max to disable). Scale Ashlands oaks (AshlandsTree6, 6_big), Plains columns (HeathRockPillar), Swamp ancient trees (SwampTree2), Mistlands trees (YggaShoot1–3). Spawn protection radius (default 300). Jötunn config sync; server-side mod check for clients without Jötunn.
 - **1.1.4**: Fixed broken icon link in README for Thunderstore.

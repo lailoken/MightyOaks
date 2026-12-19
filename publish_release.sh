@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Publish MightyOaks 1.2.1 to GitHub Release, Thunderstore, and Nexus.
+# Publish MightyOaks (version from manifest.json) to GitHub Release, Thunderstore, and Nexus.
 #
 # Prerequisites:
 #   - Git tag pushed (./package_release.sh && git push origin main --tags)
@@ -11,6 +11,9 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 VERSION="$(grep -oP '(?<="version_number": ")[^"]+' "$ROOT/manifest.json")"
 ZIP="$ROOT/dist/lailoken-MightyOaks-${VERSION}.zip"
+# Release notes: this version's README changelog entry.
+NOTES="$(grep -m1 -F -- "- **${VERSION}**:" "$ROOT/README.md" | sed -E 's/^- \*\*[^*]+\*\*: //')"
+NOTES="${NOTES:-MightyOaks $VERSION}"
 
 "$ROOT/package_release.sh"
 
@@ -22,7 +25,7 @@ if command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1; then
     || gh release create "$VERSION" "$ZIP" \
          --repo lailoken/MightyOaks \
          --title "MightyOaks $VERSION" \
-         --notes "Fix Valheim 1.0 test build crash (GetStableHashCode removed). Existing saves unchanged."
+         --notes "$NOTES"
   echo "GitHub release: https://github.com/lailoken/MightyOaks/releases/tag/$VERSION"
 else
   echo "Install and auth gh, or create release manually:"
