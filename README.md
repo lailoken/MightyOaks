@@ -4,6 +4,15 @@
 
 A Valheim mod that makes a random share of trees (and the Plains stone columns) significantly larger and more majestic. Started with Oaks; now covers every full-size tree in the game.
 
+## Official downloads
+
+MightyOaks is published only by **lailoken**, under the same name on every site:
+
+- **Hexium:** team `lailoken`, [valheim.hexium.gg/mods/lailoken/MightyOaks](https://valheim.hexium.gg/mods/lailoken/MightyOaks)
+- **Thunderstore:** team `lailoken`, [thunderstore.io/c/valheim/p/lailoken/MightyOaks](https://thunderstore.io/c/valheim/p/lailoken/MightyOaks/)
+- **Nexus Mods:** [nexusmods.com/valheim/mods/3269](https://www.nexusmods.com/valheim/mods/3269)
+- **GitHub releases:** [github.com/lailoken/MightyOaks/releases](https://github.com/lailoken/MightyOaks/releases)
+
 ## Features
 
 - **Scalable objects:** Per-category chance (0–100) to scale, for every full-size tree type and the Plains stone columns (see the table below). 0 = that category is off. Small variants (saplings, small firs/beeches, etc.) are never scaled.
