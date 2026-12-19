@@ -52,7 +52,7 @@ if command -v tcli >/dev/null 2>&1 && [[ -n "${TCLI_AUTH_TOKEN:-}" ]]; then
   echo "Published to https://thunderstore.io/c/valheim/p/lailoken/MightyOaks/"
 else
   echo "Upload manually (or: dotnet tool install -g tcli && export TCLI_AUTH_TOKEN=...):"
-  echo "  https://valheim.thunderstore.io/create/"
+  echo "  https://thunderstore.io/package/create/"
   echo "  Zip: $ZIP"
 fi
 
