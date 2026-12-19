@@ -16,6 +16,46 @@ A Valheim mod that makes a random share of trees (and the Plains stone columns) 
 - **Version enforcement:** Uses [Jötunn](https://valheim.thunderstore.io/package/ValheimModding/Jotunn/) for server/client mod compatibility. Servers kick clients without the mod or with an incompatible version (major.minor must match).
 - **Config sync:** All settings are synced server → clients via Jötunn (admin-only config); server is master.
 
+## How scaling works
+
+Each object is handled in two steps, the first time it loads with its category enabled:
+
+1. **Is it scaled?** A roll against the category's chance (e.g. `ChanceScaleOak = 15` → 15% of oaks).
+2. **How big?** If picked, a random size between **MinScale** and **MaxScale**, shaped by **ScaleExponent**.
+
+Both rolls come from the world seed and the object's position, so they look random but are the same for every player and every time you visit. The result is saved in the world, so a tree never changes size afterwards, and changing a chance later only affects objects that haven't been loaded yet.
+
+### Picked doesn't mean huge
+
+**ScaleExponent** (default 3) makes small sizes much more common than large ones. With the defaults (1×–10×, exponent 3), this is how picked objects turn out:
+
+| Size of a picked object | Share |
+| :--- | :--- |
+| under 1.5× | 38% |
+| 1.5× – 2× | 10% |
+| 2× – 5× | 28% |
+| 5× – 8× | 16% |
+| 8× – 10× | 8% |
+
+Half of all picked objects end up under about 2×. Vanilla Valheim already varies object sizes (oaks 0.8–1.0×, Plains stone columns 0.8–1.3×), and a picked object's size replaces that natural variation. So a picked object at 1.2× can look just like an unpicked one. At `ChanceScaleOak = 15`, roughly **8% of oaks end up at 2× or more and 4% at 5× or more**, even though 15% are "scaled".
+
+- For fewer modest trees and more giants, lower **ScaleExponent** (1 = every size equally likely) or raise **MinScale**.
+- To make every picked object clearly bigger, raise **MinScale** (e.g. 2).
+
+### Size is in every direction
+
+Scaling applies to height, width and depth alike. A 2× tree is twice as tall but covers 4× the ground and has 8× the volume. Objects that are already big look enormous quickly: a Plains stone column is about 44 m tall, so at 3× it's about 130 m, while a 3× oak is about 75 m.
+
+### Toughness, invulnerability and drops
+
+- **ScaleToughness:** health grows with roughly scale².
+- **InvulnerabilityThreshold** (default 2): objects at or above this scale can't be cut down or mined.
+- **ScaleDrops:** objects below the threshold drop resources in proportion to their scale (linear: 1.5× → 1.5× drops), including the logs and stump a felled tree leaves.
+
+### Fixed in 1.3.0: trees looked normal on first visit
+
+Before 1.3.0, objects in areas being generated for the first time (land you had never been near) were shown at normal size. They only appeared scaled after the area was reloaded, for example after leaving and coming back. The saved sizes were always correct; only the first display was wrong. This mostly showed when exploring or teleporting into new territory, which made scaling look much rarer than configured.
+
 ### Persistence and “permanent” display
 
 Scale is stored in the world save (ZDO key `OakScaleFactor`). **Valheim does not apply ZDO scale to vegetation when loading**; it only applies position/rotation. So when you load the world **without** the mod, trees will appear at default size even though the scale value is in the save. To see scaled trees you must have the mod installed when playing. "Permanent without mod" isn't possible unless Valheim adds support for applying saved scale to vegetation.
