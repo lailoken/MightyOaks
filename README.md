@@ -119,3 +119,7 @@ New chances in 1.3.0 all default to 0, so upgrading changes nothing until you tu
 - **1.1.1**: Fixed handshake connection issues for valid clients.
 - **1.1.0**: Added server-side version enforcement. Clients without the mod will be kicked.
 - **1.0.0**: Initial release.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
